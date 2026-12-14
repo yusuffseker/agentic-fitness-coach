@@ -1,13 +1,14 @@
 # Agentic Fitness Coach
 
-FastAPI (`backend/`) ve Vite + React (`frontend/`) tabanlı monorepo başlangıç iskeleti (Faz 0).
+Multi-user fitness PWA combining workout tracking, nutrition logging, and Agentic AI coaching in a single dark-mode interface.
 
-## Klasör Yapısı
+## Repository Structure
 
-- `backend/` — Python 3.12 + FastAPI API servisi
-- `frontend/` — Vite + React (JavaScript) istemci uygulaması
+- `backend/` — Python 3.12 + FastAPI service
+  - `backend/supabase/` — PostgreSQL schema (`schema.sql`) and exercise seed data (`seed.sql`)
+- `frontend/` — React + Vite client (JavaScript/JSX only)
 
-## Çalıştırma
+## Local Development
 
 ### Backend
 
@@ -17,7 +18,7 @@ cd backend
 uvicorn app.main:app --reload
 ```
 
-API varsayılan olarak `http://localhost:8000` adresinde çalışır (`GET /api/health`).
+Runs at `http://localhost:8000` (`GET /api/health`).
 
 ### Frontend
 
@@ -26,4 +27,10 @@ cd frontend
 npm run dev
 ```
 
-Arayüz varsayılan olarak `http://localhost:5173` adresinde çalışır.
+Runs at `http://localhost:5173`.
+
+### Database Setup (Supabase)
+
+Run the SQL scripts in the Supabase SQL Editor in order:
+1. `backend/supabase/schema.sql`
+2. `backend/supabase/seed.sql`

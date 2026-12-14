@@ -1,15 +1,17 @@
 ## Project Goal
-- `agentic-fitness-coach` — Antrenman, beslenme ve Agentic AI koçluk/özetleme akışlarını tek arayüzde birleştiren çok kullanıcılı PWA.
+- `agentic-fitness-coach` — Multi-user PWA uniting workout tracking, nutrition logging, and Agentic AI coaching/summarization in a single dark-mode interface.
 
 ## Locked Architecture & Rules
-- **Monorepo:** `frontend/` (React + Vite, sadece JavaScript/JSX, TypeScript YOK, Dark Mode odaklı PWA) ve `backend/` (Python 3.12 + FastAPI).
-- **Veritabanı & Auth:** Supabase (PostgreSQL + Auth + RLS).
-- **AI Katmanı:** Backend'de Gemini API (Orchestrator, Logger/Tool Calling, Coach, Weekly Markdown Memory Summarizer).
-- **Beslenme MVP:** AI destekli doğal dil + onaylı kayıt ve kişisel favori yemekler.
-- **Git:** İngilizce Conventional Commits (`chore:`, `feat:`, `fix:`, `docs:`).
+- **Language Standard:** Technical docs, code, DB schema, and commits are strictly English; end-user application UI is Turkish.
+- **Monorepo:** `frontend/` (React + Vite, JavaScript/JSX only, no TypeScript, Dark Mode PWA) and `backend/` (Python 3.12 + FastAPI).
+- **Database & Auth:** Supabase (PostgreSQL + Auth + RLS).
+- **AI Layer:** Backend Gemini API (Orchestrator, Logger/Tool Calling, Coach, Weekly Markdown Memory Summarizer).
+- **Nutrition MVP:** AI-assisted natural language logging (with user confirmation) + personal favorite foods.
+- **Git:** English Conventional Commits (`chore:`, `feat:`, `fix:`, `docs:`).
 
 ## Completed
-- **Faz 0:** Monorepo iskeleti kuruldu, FastAPI (`GET /api/health` + CORS) ve React Vite yerelde doğrulandı.
+- **Phase 0:** Monorepo skeleton initialized; FastAPI (`GET /api/health` + CORS) and React Vite verified locally.
+- **Phase 1.1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, `handle_new_user()` trigger, and idempotent exercise seed (`seed.sql`) created.
 
 ## Next Up
-- **Faz 1:** Supabase kurulumu, veritabanı şeması tasarımı, Auth ve RLS veri izolasyonu.
+- **Phase 1.2:** Supabase Auth UI in Dark Mode + FastAPI JWT verification.
