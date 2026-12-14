@@ -475,3 +475,23 @@ CREATE POLICY chat_messages_delete_own
   FOR DELETE
   TO authenticated
   USING (auth.uid() = user_id);
+
+-- ============================================================================
+-- 5. Table Grants (authenticated role only; no table grants for anon)
+-- ============================================================================
+
+GRANT USAGE ON SCHEMA public TO authenticated;
+
+GRANT SELECT, UPDATE ON TABLE public.profiles TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.exercises,
+  public.workout_templates,
+  public.template_exercises,
+  public.workout_sessions,
+  public.workout_sets,
+  public.food_logs,
+  public.favorite_foods,
+  public.athlete_memories,
+  public.chat_messages
+TO authenticated;

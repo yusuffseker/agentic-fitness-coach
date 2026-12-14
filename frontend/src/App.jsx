@@ -1,79 +1,71 @@
 import { useEffect, useState } from 'react'
-
-const API_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:8000'
-).replace(/\/$/, '')
+import AuthScreen from './components/AuthScreen'
+import DashboardShell from './components/DashboardShell'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 function App() {
-  const [status, setStatus] = useState('loading')
-  const [serviceName, setServiceName] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
+  const [session, setSession] = useState(null)
+  const [isLoadingSession, setIsLoadingSession] = useState(isSupabaseConfigured)
 
   useEffect(() => {
-    const controller = new AbortController()
+    if (!supabase) return undefined
 
-    async function checkHealth() {
-      try {
-        const response = await fetch(`${API_URL}/api/health`, {
-          signal: controller.signal,
-        })
+    let isMounted = true
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`)
-        }
+    supabase.auth.getSession().then(({ data }) => {
+      if (!isMounted) return
+      setSession(data?.session ?? null)
+      setIsLoadingSession(false)
+    })
 
-        const data = await response.json()
-        if (data?.status === 'ok' && data?.service) {
-          setServiceName(data.service)
-          setStatus('connected')
-        } else {
-          throw new Error('Beklenmeyen sağlık kontrolü yanıtı')
-        }
-      } catch (error) {
-        if (error.name === 'AbortError') return
-        setErrorMessage(
-          `Backend bağlantısı kurulamadı (${API_URL}/api/health).`,
-        )
-        setStatus('error')
-      }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!isMounted) return
+      setSession(nextSession ?? null)
+      setIsLoadingSession(false)
+    })
+
+    return () => {
+      isMounted = false
+      subscription.unsubscribe()
     }
-
-    checkHealth()
-
-    return () => controller.abort()
   }, [])
 
-  return (
-    <main className="page">
-      <div className="container">
-        <h1 className="title">Agentic Fitness Coach</h1>
-        <p className="subtitle">Sistem Sağlık Durumu</p>
+  if (!isSupabaseConfigured) {
+    return (
+      <main className="min-h-dvh bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
+        <div
+          role="alert"
+          className="max-w-md w-full rounded-2xl bg-zinc-900 border border-red-500/40 p-6 space-y-2"
+        >
+          <h1 className="text-lg font-semibold text-red-300">
+            Supabase Yapılandırması Eksik
+          </h1>
+          <p className="text-sm text-zinc-300">
+            Devam etmek için <code className="text-white">frontend/.env</code>{' '}
+            dosyasına <code className="text-white">VITE_SUPABASE_URL</code> ve{' '}
+            <code className="text-white">VITE_SUPABASE_ANON_KEY</code>{' '}
+            değerlerini ekleyin.
+          </p>
+        </div>
+      </main>
+    )
+  }
 
-        {status === 'loading' && (
-          <div className="card card-loading" role="status">
-            <p className="status-heading">Bağlantı kontrol ediliyor...</p>
-            <p className="status-detail">{API_URL}/api/health</p>
-          </div>
-        )}
+  if (isLoadingSession) {
+    return (
+      <main className="min-h-dvh bg-zinc-950 text-zinc-300 flex items-center justify-center px-4">
+        <p className="text-sm font-medium">Oturum kontrol ediliyor...</p>
+      </main>
+    )
+  }
 
-        {status === 'connected' && (
-          <div className="card card-success" role="status">
-            <p className="status-heading">Backend bağlantısı aktif</p>
-            <p className="status-detail">
-              Servis: <span className="service-name">{serviceName}</span>
-            </p>
-          </div>
-        )}
+  if (!session) {
+    return <AuthScreen />
+  }
 
-        {status === 'error' && (
-          <div className="card card-error" role="alert">
-            <p className="status-heading">Bağlantı Hatası</p>
-            <p className="status-detail">{errorMessage}</p>
-          </div>
-        )}
-      </div>
-    </main>
-  )
+  return <DashboardShell session={session} />
 }
 
 export default App
