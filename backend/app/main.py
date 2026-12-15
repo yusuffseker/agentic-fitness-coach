@@ -5,6 +5,7 @@ from app.core.config import settings
 from app.routers.exercises import router as exercises_router
 from app.routers.profile import router as profile_router
 from app.routers.templates import router as templates_router
+from app.routers.workouts import router as workouts_router
 
 app = FastAPI(title="Agentic Fitness Coach API")
 
@@ -19,6 +20,7 @@ app.add_middleware(
 app.include_router(profile_router)
 app.include_router(exercises_router)
 app.include_router(templates_router)
+app.include_router(workouts_router)
 
 
 @app.get("/api/health")

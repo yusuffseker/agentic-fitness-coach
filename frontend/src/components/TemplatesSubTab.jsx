@@ -20,6 +20,7 @@ export default function TemplatesSubTab({
   errorMessage,
   onRetry,
   onTemplatesChanged,
+  onStartTemplate,
 }) {
   const [editorTemplate, setEditorTemplate] = useState(null)
   const [isEditorOpen, setIsEditorOpen] = useState(false)
@@ -214,6 +215,13 @@ export default function TemplatesSubTab({
                     </>
                   ) : (
                     <>
+                      <button
+                        type="button"
+                        onClick={() => onStartTemplate && onStartTemplate(template)}
+                        className="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-zinc-950 transition cursor-pointer mr-auto"
+                      >
+                        Başlat
+                      </button>
                       <button
                         type="button"
                         onClick={() => openEditModal(template)}

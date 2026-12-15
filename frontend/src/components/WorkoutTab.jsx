@@ -1,14 +1,45 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
+import {
+  clearWorkoutDraft,
+  createDraftFromTemplate,
+  createEmptyDraft,
+  loadWorkoutDraft,
+  saveWorkoutDraft,
+} from '../lib/workoutDraft'
+import ActiveWorkoutView from './ActiveWorkoutView'
 import ExercisesSubTab from './ExercisesSubTab'
 import TemplatesSubTab from './TemplatesSubTab'
+import WorkoutsHistorySubTab from './WorkoutsHistorySubTab'
 
 export default function WorkoutTab() {
-  const [subTab, setSubTab] = useState('templates')
+  const [subTab, setSubTab] = useState('workouts')
+  const [workouts, setWorkouts] = useState([])
+  const [workoutsStatus, setWorkoutsStatus] = useState('loading')
+  const [workoutsError, setWorkoutsError] = useState('')
+  const [workoutSuccessMessage, setWorkoutSuccessMessage] = useState('')
+
   const [templates, setTemplates] = useState([])
   const [templatesStatus, setTemplatesStatus] = useState('loading')
   const [templatesError, setTemplatesError] = useState('')
   const [allExercises, setAllExercises] = useState([])
+
+  const [activeDraft, setActiveDraft] = useState(() => loadWorkoutDraft())
+
+  const loadWorkouts = useCallback(async (signal) => {
+    setWorkoutsStatus('loading')
+    setWorkoutsError('')
+
+    try {
+      const data = await apiFetch('/api/workouts', { signal })
+      setWorkouts(Array.isArray(data) ? data : [])
+      setWorkoutsStatus('ready')
+    } catch (error) {
+      if (error.name === 'AbortError') return
+      setWorkoutsError('Antrenman geçmişi yüklenemedi. Lütfen tekrar deneyin.')
+      setWorkoutsStatus('error')
+    }
+  }, [])
 
   const loadTemplates = useCallback(async (signal) => {
     setTemplatesStatus('loading')
@@ -36,14 +67,60 @@ export default function WorkoutTab() {
 
   useEffect(() => {
     const controller = new AbortController()
+    loadWorkouts(controller.signal)
     loadTemplates(controller.signal)
     loadAllExercises(controller.signal)
     return () => controller.abort()
-  }, [loadTemplates, loadAllExercises])
+  }, [loadWorkouts, loadTemplates, loadAllExercises])
+
+  useEffect(() => {
+    saveWorkoutDraft(activeDraft)
+  }, [activeDraft])
 
   function handleLibraryChanged() {
     loadAllExercises()
     loadTemplates()
+  }
+
+  function handleStartEmptyWorkout() {
+    setWorkoutSuccessMessage('')
+    setActiveDraft(createEmptyDraft())
+  }
+
+  function handleStartTemplate(template) {
+    setWorkoutSuccessMessage('')
+    setActiveDraft(createDraftFromTemplate(template))
+  }
+
+  function handleCancelDraft() {
+    clearWorkoutDraft()
+    setActiveDraft(null)
+  }
+
+  function handleWorkoutSaved(created) {
+    clearWorkoutDraft()
+    setActiveDraft(null)
+    setSubTab('workouts')
+    setWorkoutSuccessMessage(
+      `"${created?.title || 'Antrenman'}" başarıyla kaydedildi.`,
+    )
+    loadWorkouts()
+  }
+
+  function handleWorkoutDeleted(deletedId) {
+    setWorkouts((prev) => prev.filter((item) => item.id !== deletedId))
+  }
+
+  if (activeDraft) {
+    return (
+      <ActiveWorkoutView
+        draft={activeDraft}
+        allExercises={allExercises}
+        onChangeDraft={setActiveDraft}
+        onCancelDraft={handleCancelDraft}
+        onWorkoutSaved={handleWorkoutSaved}
+      />
+    )
   }
 
   return (
@@ -51,8 +128,21 @@ export default function WorkoutTab() {
       <div
         role="tablist"
         aria-label="Antrenman alt sekmeleri"
-        className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-900 border border-zinc-800"
+        className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-zinc-900 border border-zinc-800"
       >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={subTab === 'workouts'}
+          onClick={() => setSubTab('workouts')}
+          className={`py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer ${
+            subTab === 'workouts'
+              ? 'bg-zinc-800 text-white shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-200'
+          }`}
+        >
+          Antrenmanlar
+        </button>
         <button
           type="button"
           role="tab"
@@ -81,6 +171,19 @@ export default function WorkoutTab() {
         </button>
       </div>
 
+      {subTab === 'workouts' && (
+        <WorkoutsHistorySubTab
+          workouts={workouts}
+          status={workoutsStatus}
+          errorMessage={workoutsError}
+          successMessage={workoutSuccessMessage}
+          onDismissSuccess={() => setWorkoutSuccessMessage('')}
+          onRetry={() => loadWorkouts()}
+          onStartEmptyWorkout={handleStartEmptyWorkout}
+          onWorkoutDeleted={handleWorkoutDeleted}
+        />
+      )}
+
       {subTab === 'templates' && (
         <TemplatesSubTab
           templates={templates}
@@ -89,6 +192,7 @@ export default function WorkoutTab() {
           errorMessage={templatesError}
           onRetry={() => loadTemplates()}
           onTemplatesChanged={() => loadTemplates()}
+          onStartTemplate={handleStartTemplate}
         />
       )}
 
