@@ -13,9 +13,7 @@
 - **Phase 0:** Monorepo skeleton initialized; FastAPI (`GET /api/health` + CORS) and React Vite verified locally.
 - **Phase 1.1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, table grants, `handle_new_user()` trigger, and idempotent exercise seed (`seed.sql`) created.
 - **Phase 1.2:** Supabase Auth (email/password) in Dark Mode Tailwind UI, `apiFetch` Bearer token helper, and FastAPI JWT verification (`GET /api/me` with per-request RLS client) implemented.
-- **Phase 2.1:** Mobile 4-tab bottom navigation shell (Summary, Workout, Nutrition, Profile) and editable user profile (`PUT /api/me` with Pydantic validation) implemented.
-- **Phase 2.2:** Exercises library (`GET/POST/DELETE /api/exercises`) and workout templates (`GET/POST/PUT/DELETE /api/templates`) implemented with Dark Mode `Şablonlarım` and `Hareketler` UI.
-- **Phase 2.3:** Workout sessions & sets (`GET/POST/DELETE /api/workouts`, `GET /api/workouts/{session_id}`) with rollback safety, `localStorage` active workout draft, template launch, and workout history/detail UI implemented.
+- **Phase 2:** Core fitness tracking completed — 4-tab mobile Dark Mode PWA shell, editable profile (`PUT /api/me`), exercises library & workout templates, workout sessions/sets with `localStorage` draft & rollback safety, nutrition daily log & favorite foods quick-logging, and live Summary dashboard.
 
 ## Next Up
-- **Phase 2.4:** Nutrition logging and favorite foods.
+- **Phase 3:** Agentic AI layer — Gemini API integration, AI Coach, natural language logging with user confirmation, and weekly Markdown memory summarizer.

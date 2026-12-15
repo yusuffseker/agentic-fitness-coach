@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import BottomNav from './BottomNav'
-import PlaceholderTab from './PlaceholderTab'
+import NutritionTab from './NutritionTab'
 import ProfileTab from './ProfileTab'
 import SummaryTab from './SummaryTab'
 import WorkoutTab from './WorkoutTab'
@@ -113,16 +113,15 @@ export default function DashboardShell({ session }) {
                 meData={meData}
                 session={session}
                 onGoToProfile={() => setActiveTab('profile')}
+                onGoToWorkout={() => setActiveTab('workout')}
+                onGoToNutrition={() => setActiveTab('nutrition')}
               />
             )}
 
             {activeTab === 'workout' && <WorkoutTab />}
 
             {activeTab === 'nutrition' && (
-              <PlaceholderTab
-                title="Beslenme Modülü"
-                description="Doğal dil destekli öğün kaydı ve kişisel favori yemeklerin bir sonraki aşamada burada yer alacak."
-              />
+              <NutritionTab profile={meData?.profile} />
             )}
 
             {activeTab === 'profile' && (

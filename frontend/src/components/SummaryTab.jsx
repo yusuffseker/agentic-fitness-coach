@@ -1,10 +1,57 @@
+import { useEffect, useState } from 'react'
+import { apiFetch } from '../lib/api'
+import { computeProgress, formatMacro } from '../lib/nutritionMeta'
 import { GOAL_LABELS } from '../lib/profileMeta'
+import {
+  formatTurkishDate,
+  formatVolumeKg,
+  getTodayIsoDate,
+} from '../lib/workoutDraft'
 
 export default function SummaryTab({
   meData,
   session,
   onGoToProfile,
+  onGoToWorkout,
+  onGoToNutrition,
 }) {
+  const [todayNutrition, setTodayNutrition] = useState(null)
+  const [latestWorkout, setLatestWorkout] = useState(null)
+  const [isLoadingLive, setIsLoadingLive] = useState(true)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const today = getTodayIsoDate()
+
+    async function loadLiveSummary() {
+      setIsLoadingLive(true)
+      try {
+        const [nutritionRes, workoutsRes] = await Promise.allSettled([
+          apiFetch(`/api/nutrition/logs?log_date=${encodeURIComponent(today)}`, {
+            signal: controller.signal,
+          }),
+          apiFetch('/api/workouts', { signal: controller.signal }),
+        ])
+
+        if (controller.signal.aborted) return
+
+        if (nutritionRes.status === 'fulfilled') {
+          setTodayNutrition(nutritionRes.value)
+        }
+        if (workoutsRes.status === 'fulfilled' && Array.isArray(workoutsRes.value)) {
+          setLatestWorkout(workoutsRes.value[0] || null)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingLive(false)
+        }
+      }
+    }
+
+    loadLiveSummary()
+    return () => controller.abort()
+  }, [])
+
   const profile = meData?.profile || null
   const displayName = profile?.display_name
   const userEmail = meData?.email || session?.user?.email || ''
@@ -17,6 +64,16 @@ export default function SummaryTab({
 
   const isProfileIncomplete =
     !calorieTarget || !proteinTarget || !weightKg || !goalLabel
+
+  const totals = todayNutrition?.totals || {
+    calories: 0,
+    protein_g: 0,
+    carbs_g: 0,
+    fat_g: 0,
+  }
+  const hasNutritionLogs = (todayNutrition?.logs?.length || 0) > 0
+  const calorieProgress = computeProgress(totals.calories, calorieTarget)
+  const proteinProgress = computeProgress(totals.protein_g, proteinTarget)
 
   return (
     <div className="space-y-5">
@@ -92,34 +149,151 @@ export default function SummaryTab({
 
       <section className="space-y-3" aria-label="Günlük modül özetleri">
         <h2 className="text-xs uppercase tracking-wider text-zinc-400 font-semibold px-0.5">
-          Bugünün Özeti
+          Canlı Özet
         </h2>
 
-        <div className="rounded-2xl bg-zinc-900/60 border border-dashed border-zinc-800 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-zinc-200">Antrenman</h3>
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">
-              Yakında
-            </span>
+        {isLoadingLive ? (
+          <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 text-center">
+            <p className="text-xs text-zinc-400">
+              Günlük özet verileri yükleniyor...
+            </p>
           </div>
-          <p className="mt-1.5 text-xs text-zinc-400">
-            Henüz kayıtlı antrenman yok. Program şablonları ve set takibi
-            sonraki aşamada burada özetlenecek.
-          </p>
-        </div>
+        ) : (
+          <>
+            <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white">
+                  Bugünkü Beslenme
+                </h3>
+                <button
+                  type="button"
+                  onClick={onGoToNutrition}
+                  className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer"
+                >
+                  Beslenmeye Git →
+                </button>
+              </div>
 
-        <div className="rounded-2xl bg-zinc-900/60 border border-dashed border-zinc-800 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-zinc-200">Beslenme</h3>
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">
-              Yakında
-            </span>
-          </div>
-          <p className="mt-1.5 text-xs text-zinc-400">
-            Henüz öğün kaydı yok. Günlük kalori ve protein ilerlemen burada
-            görünecek.
-          </p>
-        </div>
+              {hasNutritionLogs ? (
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between text-xs">
+                      <span className="text-zinc-400">Kalori</span>
+                      <span className="font-semibold text-white">
+                        {totals.calories}
+                        {calorieTarget ? ` / ${calorieTarget} kcal` : ' kcal'}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-zinc-950 border border-zinc-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          calorieProgress.isOver
+                            ? 'bg-amber-400'
+                            : 'bg-emerald-400'
+                        }`}
+                        style={{ width: `${calorieProgress.widthPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between text-xs">
+                      <span className="text-zinc-400">Protein</span>
+                      <span className="font-semibold text-white">
+                        {formatMacro(totals.protein_g)} g
+                        {proteinTarget ? ` / ${proteinTarget} g` : ''}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-zinc-950 border border-zinc-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-sky-400"
+                        style={{ width: `${proteinProgress.widthPercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-zinc-400">
+                    Karbonhidrat: {formatMacro(totals.carbs_g)} g · Yağ:{' '}
+                    {formatMacro(totals.fat_g)} g
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <p className="text-xs text-zinc-400">
+                    Bugün için henüz öğün kaydı eklenmemiş.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onGoToNutrition}
+                    className="rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition cursor-pointer shrink-0"
+                  >
+                    + Öğün Ekle
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white">Son Antrenman</h3>
+                <button
+                  type="button"
+                  onClick={onGoToWorkout}
+                  className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer"
+                >
+                  Antrenmana Git →
+                </button>
+              </div>
+
+              {latestWorkout ? (
+                <div className="space-y-2.5">
+                  <div>
+                    <p className="text-xs text-zinc-400">
+                      {formatTurkishDate(latestWorkout.workout_date)}
+                    </p>
+                    <p className="text-base font-bold text-white break-words">
+                      {latestWorkout.title}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-800/80">
+                    <div>
+                      <p className="text-[11px] text-zinc-400">Set</p>
+                      <p className="text-sm font-semibold text-white">
+                        {latestWorkout.total_sets}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-zinc-400">Hareket</p>
+                      <p className="text-sm font-semibold text-white">
+                        {latestWorkout.exercise_count}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-zinc-400">Hacim</p>
+                      <p className="text-sm font-semibold text-emerald-300">
+                        {formatVolumeKg(latestWorkout.total_volume_kg)} kg
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <p className="text-xs text-zinc-400">
+                    Henüz kayıtlı bir antrenman oturumu yok.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onGoToWorkout}
+                    className="rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition cursor-pointer shrink-0"
+                  >
+                    Antrenman Başlat
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </section>
     </div>
   )
