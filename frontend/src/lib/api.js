@@ -64,10 +64,25 @@ export async function apiFetch(path, options = {}) {
     headers,
   })
 
+  if (response.status === 204 || response.status === 205) {
+    return null
+  }
+
   const contentType = response.headers.get('content-type') || ''
-  const payload = contentType.includes('application/json')
-    ? await response.json().catch(() => null)
-    : await response.text().catch(() => null)
+  const rawText = await response.text().catch(() => '')
+  let payload = null
+
+  if (rawText) {
+    if (contentType.includes('application/json')) {
+      try {
+        payload = JSON.parse(rawText)
+      } catch {
+        payload = null
+      }
+    } else {
+      payload = rawText
+    }
+  }
 
   if (!response.ok) {
     const error = new Error(extractErrorMessage(payload, response.status))

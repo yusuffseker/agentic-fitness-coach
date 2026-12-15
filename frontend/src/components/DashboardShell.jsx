@@ -5,6 +5,7 @@ import BottomNav from './BottomNav'
 import PlaceholderTab from './PlaceholderTab'
 import ProfileTab from './ProfileTab'
 import SummaryTab from './SummaryTab'
+import WorkoutTab from './WorkoutTab'
 
 const TAB_TITLES = {
   summary: 'Özet',
@@ -115,12 +116,7 @@ export default function DashboardShell({ session }) {
               />
             )}
 
-            {activeTab === 'workout' && (
-              <PlaceholderTab
-                title="Antrenman Modülü"
-                description="Hareket kütüphanesi, antrenman şablonları ve set takibi bir sonraki aşamada burada yer alacak."
-              />
-            )}
+            {activeTab === 'workout' && <WorkoutTab />}
 
             {activeTab === 'nutrition' && (
               <PlaceholderTab
