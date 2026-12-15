@@ -7,6 +7,7 @@ import {
   shiftIsoDate,
 } from '../lib/nutritionMeta'
 import { formatTurkishDate, getTodayIsoDate } from '../lib/workoutDraft'
+import AiFoodLoggerCard from './AiFoodLoggerCard'
 
 export default function NutritionLogSubTab({
   selectedDate,
@@ -245,6 +246,18 @@ export default function NutritionLogSubTab({
           )}
         </div>
       </section>
+
+      <AiFoodLoggerCard
+        selectedDate={selectedDate}
+        onLogsSaved={(count) => {
+          setFormNotice(
+            count === 1
+              ? 'AI ile hesaplanan yemek günlüğe kaydedildi.'
+              : `AI ile hesaplanan ${count} yemek günlüğe kaydedildi.`,
+          )
+          onLogsChanged()
+        }}
+      />
 
       <section className="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-4">
         <div className="space-y-2">
@@ -617,6 +630,11 @@ export default function NutritionLogSubTab({
                               {item.source === 'favorite' && (
                                 <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
                                   Favori
+                                </span>
+                              )}
+                              {item.source === 'ai' && (
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-violet-300">
+                                  AI
                                 </span>
                               )}
                             </div>

@@ -14,6 +14,7 @@
 - **Phase 1.1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, table grants, `handle_new_user()` trigger, and idempotent exercise seed (`seed.sql`) created.
 - **Phase 1.2:** Supabase Auth (email/password) in Dark Mode Tailwind UI, `apiFetch` Bearer token helper, and FastAPI JWT verification (`GET /api/me` with per-request RLS client) implemented.
 - **Phase 2:** Core fitness tracking completed — 4-tab mobile Dark Mode PWA shell, editable profile (`PUT /api/me`), exercises library & workout templates, workout sessions/sets with `localStorage` draft & rollback safety, nutrition daily log & favorite foods quick-logging, and live Summary dashboard.
+- **Phase 3.1:** Gemini API (`google-genai`) infrastructure and natural-language Food Logger Agent (`POST /api/ai/parse-food` structured output + Human-in-the-Loop editable confirmation card and `AI` source badge) implemented.
 
 ## Next Up
-- **Phase 3:** Agentic AI layer — Gemini API integration, AI Coach, natural language logging with user confirmation, and weekly Markdown memory summarizer.
+- **Phase 3.2:** AI Coach chat, Orchestrator, and Tool Calling.

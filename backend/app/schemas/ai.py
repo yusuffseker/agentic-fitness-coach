@@ -1,0 +1,42 @@
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+MealType = Literal["breakfast", "lunch", "dinner", "snack"]
+
+
+class FoodParseRequest(BaseModel):
+    text: str = Field(min_length=2, max_length=500)
+    default_meal_type: MealType | None = None
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def clean_text(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+    @field_validator("default_meal_type", mode="before")
+    @classmethod
+    def clean_default_meal_type(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            cleaned = value.strip().lower()
+            return cleaned if cleaned else None
+        return value
+
+
+class ParsedFoodItem(BaseModel):
+    food_name: str = Field(min_length=1, max_length=160)
+    portion_desc: str = Field(min_length=1, max_length=120)
+    meal_type: MealType
+    calories: int = Field(ge=0)
+    protein_g: float = Field(ge=0)
+    carbs_g: float = Field(ge=0)
+    fat_g: float = Field(ge=0)
+
+
+class FoodParseResponse(BaseModel):
+    items: list[ParsedFoodItem] = Field(default_factory=list)
+    note: str | None = None

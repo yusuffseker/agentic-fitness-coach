@@ -4,7 +4,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator
 
 MealType = Literal["breakfast", "lunch", "dinner", "snack"]
-FoodLogSource = Literal["manual", "favorite"]
+FoodLogSource = Literal["manual", "favorite", "ai"]
 
 
 def _clean_required_text(value: Any) -> Any:
