@@ -11,8 +11,9 @@
 
 ## Completed
 - **Phase 0:** Monorepo skeleton initialized; FastAPI (`GET /api/health` + CORS) and React Vite verified locally.
-- **Phase 1.1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, `handle_new_user()` trigger, and idempotent exercise seed (`seed.sql`) created.
+- **Phase 1.1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, table grants, `handle_new_user()` trigger, and idempotent exercise seed (`seed.sql`) created.
 - **Phase 1.2:** Supabase Auth (email/password) in Dark Mode Tailwind UI, `apiFetch` Bearer token helper, and FastAPI JWT verification (`GET /api/me` with per-request RLS client) implemented.
+- **Phase 2.1:** Mobile 4-tab bottom navigation shell (Summary, Workout, Nutrition, Profile) and editable user profile (`PUT /api/me` with Pydantic validation) implemented.
 
 ## Next Up
-- **Phase 2:** Core workout and nutrition tracking.
+- **Phase 2.2:** Exercises library and workout templates.

@@ -1,8 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { supabase } from '../lib/supabase'
+import BottomNav from './BottomNav'
+import PlaceholderTab from './PlaceholderTab'
+import ProfileTab from './ProfileTab'
+import SummaryTab from './SummaryTab'
+
+const TAB_TITLES = {
+  summary: 'Özet',
+  workout: 'Antrenman',
+  nutrition: 'Beslenme',
+  profile: 'Profil',
+}
 
 export default function DashboardShell({ session }) {
+  const [activeTab, setActiveTab] = useState('summary')
   const [meData, setMeData] = useState(null)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
@@ -15,13 +27,13 @@ export default function DashboardShell({ session }) {
     try {
       const data = await apiFetch('/api/me', { signal })
       setMeData(data)
-      setStatus('verified')
+      setStatus('ready')
     } catch (error) {
       if (error.name === 'AbortError') return
       setErrorMessage(
         error.status === 401
           ? 'Oturum doğrulanamadı. Lütfen çıkış yapıp tekrar giriş yapın.'
-          : 'Backend profil servisine ulaşılamadı. FastAPI sunucusunun çalıştığından emin olun.',
+          : 'Profil verileri alınamadı. FastAPI sunucusunun çalıştığından emin olun.',
       )
       setStatus('error')
     }
@@ -42,14 +54,10 @@ export default function DashboardShell({ session }) {
     }
   }
 
-  const displayName = meData?.profile?.display_name
-  const userEmail = meData?.email || session?.user?.email || '—'
-  const userId = meData?.user_id || session?.user?.id || '—'
-
   return (
     <div className="min-h-dvh bg-zinc-950 text-zinc-100 flex flex-col">
       <header className="sticky top-0 z-10 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
-        <div className="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div className="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold text-xs shrink-0">
               AF
@@ -59,64 +67,25 @@ export default function DashboardShell({ session }) {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={isSigningOut}
-            className="rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-200 transition disabled:opacity-60 cursor-pointer shrink-0"
-          >
-            {isSigningOut ? 'Çıkış yapılıyor...' : 'Çıkış Yap'}
-          </button>
+          <span className="text-xs font-medium text-zinc-400 shrink-0">
+            {TAB_TITLES[activeTab]}
+          </span>
         </div>
       </header>
 
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-6 space-y-5">
-        <section className="rounded-2xl bg-zinc-900 border border-zinc-800 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-              <p className="text-xs uppercase tracking-wider text-zinc-400 font-medium">
-                Aktif Hesap
-              </p>
-              <h1 className="text-lg font-semibold text-white mt-0.5 break-all">
-                {displayName || userEmail}
-              </h1>
-            </div>
-
-            {status === 'verified' && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-3 py-1 text-xs font-semibold text-emerald-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                JWT + RLS Doğrulandı
-              </span>
-            )}
-
-            {status === 'loading' && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 border border-zinc-700 px-3 py-1 text-xs font-medium text-zinc-300">
-                Doğrulanıyor...
-              </span>
-            )}
-
-            {status === 'error' && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 border border-red-500/40 px-3 py-1 text-xs font-semibold text-red-300">
-                Doğrulama Hatası
-              </span>
-            )}
+      <main className="flex-1 max-w-xl w-full mx-auto px-4 pt-5 pb-24">
+        {status === 'loading' && (
+          <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center">
+            <p className="text-sm text-zinc-400">Profil bilgileri yükleniyor...</p>
           </div>
+        )}
 
-          {status === 'loading' && (
-            <p className="text-sm text-zinc-400">
-              FastAPI <code className="text-zinc-200">/api/me</code> üzerinden
-              oturum ve profil bilgileri doğrulanıyor...
+        {status === 'error' && (
+          <section className="rounded-2xl bg-zinc-900 border border-red-500/40 p-5 space-y-3">
+            <p role="alert" className="text-sm text-red-300">
+              {errorMessage}
             </p>
-          )}
-
-          {status === 'error' && (
-            <div className="space-y-3">
-              <div
-                role="alert"
-                className="rounded-xl bg-red-500/10 border border-red-500/40 px-3.5 py-3 text-sm text-red-300"
-              >
-                {errorMessage}
-              </div>
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => loadMe()}
@@ -124,52 +93,56 @@ export default function DashboardShell({ session }) {
               >
                 Tekrar Dene
               </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                className="rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 px-4 py-2 text-xs font-semibold text-zinc-300 transition cursor-pointer"
+              >
+                {isSigningOut ? 'Çıkış yapılıyor...' : 'Çıkış Yap'}
+              </button>
             </div>
-          )}
+          </section>
+        )}
 
-          {status === 'verified' && (
-            <dl className="grid grid-cols-1 gap-3 pt-2 border-t border-zinc-800 text-sm">
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                <dt className="text-zinc-400">E-posta</dt>
-                <dd className="text-zinc-100 font-medium break-all">
-                  {userEmail}
-                </dd>
-              </div>
+        {status === 'ready' && (
+          <>
+            {activeTab === 'summary' && (
+              <SummaryTab
+                meData={meData}
+                session={session}
+                onGoToProfile={() => setActiveTab('profile')}
+              />
+            )}
 
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                <dt className="text-zinc-400">Kullanıcı ID</dt>
-                <dd className="text-zinc-200 font-mono text-xs sm:text-sm break-all">
-                  {userId}
-                </dd>
-              </div>
+            {activeTab === 'workout' && (
+              <PlaceholderTab
+                title="Antrenman Modülü"
+                description="Hareket kütüphanesi, antrenman şablonları ve set takibi bir sonraki aşamada burada yer alacak."
+              />
+            )}
 
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                <dt className="text-zinc-400">Profil Adı</dt>
-                <dd className="text-zinc-100 font-medium">
-                  {displayName || 'Henüz tanımlanmadı'}
-                </dd>
-              </div>
+            {activeTab === 'nutrition' && (
+              <PlaceholderTab
+                title="Beslenme Modülü"
+                description="Doğal dil destekli öğün kaydı ve kişisel favori yemeklerin bir sonraki aşamada burada yer alacak."
+              />
+            )}
 
-              <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                <dt className="text-zinc-400">Profil Kaydı</dt>
-                <dd className="text-emerald-300 font-medium">
-                  {meData?.profile ? 'RLS üzerinden erişildi' : 'Bulunamadı'}
-                </dd>
-              </div>
-            </dl>
-          )}
-        </section>
-
-        <section className="rounded-2xl bg-zinc-900/60 border border-dashed border-zinc-800 p-5 text-center">
-          <p className="text-sm font-medium text-zinc-200">
-            Ana Panel Hazır
-          </p>
-          <p className="mt-1 text-xs text-zinc-400">
-            Antrenman ve beslenme modülleri sonraki aşamada bu alana
-            eklenecektir.
-          </p>
-        </section>
+            {activeTab === 'profile' && (
+              <ProfileTab
+                meData={meData}
+                session={session}
+                onProfileUpdated={(updated) => setMeData(updated)}
+                onSignOut={handleSignOut}
+                isSigningOut={isSigningOut}
+              />
+            )}
+          </>
+        )}
       </main>
+
+      <BottomNav activeTab={activeTab} onChangeTab={setActiveTab} />
     </div>
   )
 }
