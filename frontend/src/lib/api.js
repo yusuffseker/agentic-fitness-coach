@@ -1,8 +1,8 @@
 import { supabase } from './supabase'
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:8000'
-).replace(/\/$/, '')
+  (import.meta.env.VITE_API_URL || '').trim() || 'http://localhost:8000'
+).replace(/\/+$/, '')
 
 function isPlainObject(value) {
   return (

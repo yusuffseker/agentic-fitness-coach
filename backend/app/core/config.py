@@ -19,11 +19,17 @@ class Settings:
     gemini_model: str
 
 
+def parse_allowed_origins(raw_origins: str) -> list[str]:
+    return [
+        cleaned
+        for origin in raw_origins.split(",")
+        if (cleaned := origin.strip().rstrip("/"))
+    ]
+
+
 def load_settings() -> Settings:
     raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173")
-    allowed_origins = [
-        origin.strip() for origin in raw_origins.split(",") if origin.strip()
-    ]
+    allowed_origins = parse_allowed_origins(raw_origins)
 
     gemini_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip()
 
