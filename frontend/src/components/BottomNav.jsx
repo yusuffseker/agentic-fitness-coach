@@ -65,6 +65,27 @@ const NAV_ITEMS = [
     ),
   },
   {
+    id: 'coach',
+    label: 'Koç',
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="w-5 h-5"
+        aria-hidden="true"
+      >
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.8A8 8 0 1 1 21 12Z" />
+        <path d="M9.5 11.5h.01" />
+        <path d="M12.5 11.5h.01" />
+        <path d="M15.5 11.5h.01" />
+      </svg>
+    ),
+  },
+  {
     id: 'profile',
     label: 'Profil',
     icon: (
@@ -91,7 +112,7 @@ export default function BottomNav({ activeTab, onChangeTab }) {
       aria-label="Ana alt menü"
       className="fixed bottom-0 inset-x-0 z-20 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="max-w-xl mx-auto grid grid-cols-4">
+      <div className="max-w-xl mx-auto grid grid-cols-5">
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id
           return (
@@ -100,17 +121,17 @@ export default function BottomNav({ activeTab, onChangeTab }) {
               type="button"
               onClick={() => onChangeTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 py-2.5 px-2 text-xs font-medium transition cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] sm:text-xs font-medium transition cursor-pointer ${
                 isActive
                   ? 'text-emerald-400'
                   : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               {isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-emerald-400" />
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-emerald-400" />
               )}
               {item.icon}
-              <span>{item.label}</span>
+              <span className="truncate max-w-full">{item.label}</span>
             </button>
           )
         })}

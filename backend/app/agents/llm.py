@@ -1,5 +1,5 @@
 import logging
-from typing import TypeVar
+from typing import NoReturn, TypeVar
 
 from google import genai
 from google.genai import errors as genai_errors
@@ -68,6 +68,25 @@ def _extract_status_code(exc: Exception) -> int | None:
     return None
 
 
+def raise_mapped_gemini_error(exc: Exception, model_name: str) -> NoReturn:
+    """Log a Gemini failure and raise an appropriate typed LLMError."""
+    status_code = _extract_status_code(exc)
+    if isinstance(exc, genai_errors.APIError):
+        logger.exception(
+            "Gemini API error (model=%s, status_code=%s)",
+            model_name,
+            status_code,
+        )
+    else:
+        logger.exception("Unexpected error calling Gemini API (model=%s)", model_name)
+
+    if status_code == 429:
+        raise LLMRateLimitError() from exc
+    if status_code == 503:
+        raise LLMUnavailableError() from exc
+    raise LLMUpstreamError() from exc
+
+
 def generate_structured_output(
     *,
     system_instruction: str,
@@ -93,26 +112,8 @@ def generate_structured_output(
             contents=user_prompt,
             config=config,
         )
-    except genai_errors.APIError as exc:
-        status_code = _extract_status_code(exc)
-        logger.exception(
-            "Gemini API error (model=%s, status_code=%s)",
-            model_name,
-            status_code,
-        )
-        if status_code == 429:
-            raise LLMRateLimitError() from exc
-        if status_code == 503:
-            raise LLMUnavailableError() from exc
-        raise LLMUpstreamError() from exc
     except Exception as exc:
-        status_code = _extract_status_code(exc)
-        logger.exception("Unexpected error calling Gemini API (model=%s)", model_name)
-        if status_code == 429:
-            raise LLMRateLimitError() from exc
-        if status_code == 503:
-            raise LLMUnavailableError() from exc
-        raise LLMUpstreamError() from exc
+        raise_mapped_gemini_error(exc, model_name)
 
     parsed = getattr(response, "parsed", None)
     if isinstance(parsed, response_schema):

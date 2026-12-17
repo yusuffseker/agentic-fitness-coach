@@ -3,6 +3,8 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator
 
 MealType = Literal["breakfast", "lunch", "dinner", "snack"]
+ChatIntent = Literal["log_food", "coach"]
+ChatRole = Literal["user", "assistant"]
 
 
 class FoodParseRequest(BaseModel):
@@ -40,3 +42,29 @@ class ParsedFoodItem(BaseModel):
 class FoodParseResponse(BaseModel):
     items: list[ParsedFoodItem] = Field(default_factory=list)
     note: str | None = None
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1500)
+
+    @field_validator("message", mode="before")
+    @classmethod
+    def clean_message(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+
+class ChatMessageResponse(BaseModel):
+    id: str
+    role: ChatRole
+    content: str
+    created_at: str | None = None
+
+
+class ChatSendResponse(BaseModel):
+    intent: ChatIntent
+    user_message: ChatMessageResponse
+    assistant_message: ChatMessageResponse
+    tools_used: list[str] = Field(default_factory=list)
+    parsed_food: FoodParseResponse | None = None

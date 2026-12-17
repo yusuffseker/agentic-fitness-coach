@@ -13,8 +13,9 @@
 - **Phase 0:** Monorepo skeleton initialized; FastAPI (`GET /api/health` + CORS) and React Vite verified locally.
 - **Phase 1.1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, table grants, `handle_new_user()` trigger, and idempotent exercise seed (`seed.sql`) created.
 - **Phase 1.2:** Supabase Auth (email/password) in Dark Mode Tailwind UI, `apiFetch` Bearer token helper, and FastAPI JWT verification (`GET /api/me` with per-request RLS client) implemented.
-- **Phase 2:** Core fitness tracking completed — 4-tab mobile Dark Mode PWA shell, editable profile (`PUT /api/me`), exercises library & workout templates, workout sessions/sets with `localStorage` draft & rollback safety, nutrition daily log & favorite foods quick-logging, and live Summary dashboard.
+- **Phase 2:** Core fitness tracking completed — mobile Dark Mode PWA shell, editable profile (`PUT /api/me`), exercises library & workout templates, workout sessions/sets with `localStorage` draft & rollback safety, nutrition daily log & favorite foods quick-logging, and live Summary dashboard.
 - **Phase 3.1:** Gemini API (`google-genai`) infrastructure and natural-language Food Logger Agent (`POST /api/ai/parse-food` structured output + Human-in-the-Loop editable confirmation card and `AI` source badge) implemented.
+- **Phase 3.2:** AI Coach chat tab (5-tab BottomNav), Orchestrator (`log_food` vs `coach`), Coach Agent with 4 read-only per-request RLS tools (max 4 tool rounds), `chat_messages` persistence (`GET/POST/DELETE /api/ai/chat*`), and in-chat food confirmation card implemented.
 
 ## Next Up
-- **Phase 3.2:** AI Coach chat, Orchestrator, and Tool Calling.
+- **Phase 3.3:** Weekly Markdown Memory Summarizer (`athlete_memories`).

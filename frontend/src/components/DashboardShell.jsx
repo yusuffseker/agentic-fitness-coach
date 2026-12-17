@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../lib/api'
 import { supabase } from '../lib/supabase'
 import BottomNav from './BottomNav'
+import CoachTab from './CoachTab'
 import NutritionTab from './NutritionTab'
 import ProfileTab from './ProfileTab'
 import SummaryTab from './SummaryTab'
@@ -11,6 +12,7 @@ const TAB_TITLES = {
   summary: 'Özet',
   workout: 'Antrenman',
   nutrition: 'Beslenme',
+  coach: 'Koç',
   profile: 'Profil',
 }
 
@@ -123,6 +125,8 @@ export default function DashboardShell({ session }) {
             {activeTab === 'nutrition' && (
               <NutritionTab profile={meData?.profile} />
             )}
+
+            {activeTab === 'coach' && <CoachTab />}
 
             {activeTab === 'profile' && (
               <ProfileTab
