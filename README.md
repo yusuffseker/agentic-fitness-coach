@@ -8,24 +8,24 @@
 ![Gemini API](https://img.shields.io/badge/Gemini_API-google--genai-4285F4?style=flat&logo=googlegemini&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat)
 
-**Agentic Fitness Coach** is a multi-user, dark-mode-first fitness Progressive Web App (PWA) that unifies structured workout tracking, daily nutrition logging, and a 4-agent Gemini AI coaching architecture behind strict PostgreSQL Row Level Security (RLS). Built as a clean monorepo (`frontend/` in JavaScript/JSX + `backend/` in Python 3.12 / FastAPI), it delivers a Turkish end-user interface backed by strictly English technical architecture, database schema, and API contracts.
+**Agentic Fitness Coach** is a multi-user fitness Progressive Web App (PWA) that combines structured workout tracking, daily nutrition logging, and a 4-agent Gemini AI coaching architecture backed by PostgreSQL Row Level Security (RLS).
 
 **Live Demo:** https://agentic-fitness-coach-red.vercel.app
 
-> **Note:** The backend runs on Render's free tier, so the very first request after an idle period may take ~30–50 seconds to wake up (cold start).
+> **Note:** The backend runs on Render's free tier, so the first request after an idle period may take ~30–50 seconds to wake up (cold start).
 
 ---
 
 ## Key Features
 
-- **Authentication & Multi-User Isolation (RLS):** Email/password authentication via Supabase Auth with persistent sessions, FastAPI Bearer JWT verification (`auth.get_user`), and per-request user-scoped Supabase clients (`client.postgrest.auth(token)`) — zero `service_role` bypass.
-- **Workout Templates & Session Logging:** Global seeded exercise library (48 standard movements) + custom user exercises, reusable ordered workout templates, one-handed mobile active workout logger with automatic `localStorage` draft persistence, transactional rollback safety when saving sets, and session history with volume metrics.
-- **Nutrition Diary & Favorite Foods (Snapshot Pattern):** Date-navigable daily calorie and macro tracking against personal targets, meal grouping (`breakfast`, `lunch`, `dinner`, `snack`), and personal favorite foods with one-tap serving-scaled quick logging (snapshotting macros into `food_logs` so future edits to favorites never corrupt historical entries).
+- **Authentication & Multi-User Isolation (RLS):** Email/password authentication via Supabase Auth with persistent sessions, FastAPI Bearer JWT verification (`auth.get_user`), and per-request user-scoped PostgREST clients (`client.postgrest.auth(token)`) without using a privileged service key.
+- **Workout Templates & Session Logging:** Pre-seeded exercise library (48 standard gym movements) plus custom user exercises, reusable ordered workout templates, mobile-friendly active workout logger with automatic `localStorage` draft recovery, rollback protection when saving sets, and session history with volume metrics.
+- **Nutrition Diary & Favorite Foods (Snapshot Pattern):** Date-navigable daily calorie and macro tracking against personal targets, meal grouping (`breakfast`, `lunch`, `dinner`, `snack`), and personal favorite foods with one-tap serving-scaled quick logging that snapshots macros into `food_logs` so future edits never alter historical entries.
 - **Agentic AI Layer (`google-genai`):**
-  - **Orchestrator:** Routes chat messages between natural-language food logging and evidence-based coaching using Pydantic Structured Outputs.
-  - **Food Logger Agent (Human-in-the-Loop):** Parses Turkish meal descriptions into structured multi-item calorie/macro estimates with an editable confirmation card before anything is written to the database.
-  - **Coach Agent (Read-Only Tool Calling):** Inspects the user's real profile, recent nutrition, recent workouts, and active weekly memory via 4 closure-bound RLS tools (capped at 4 tool rounds) with transparent tool-usage attribution in the UI.
-  - **Weekly Markdown Memory Summarizer:** Distills the last 7 days of training and nutrition data (plus prior memory context) into a concise Markdown memory stored in `athlete_memories` and rendered safely without `dangerouslySetInnerHTML`.
+  - **Orchestrator:** Routes chat messages between natural-language food logging and coaching workflows using Pydantic Structured Outputs.
+  - **Food Logger Agent (Human-in-the-Loop):** Parses natural-language meal descriptions into structured multi-item calorie and macro estimates with an editable confirmation card before writing to the database.
+  - **Coach Agent (Read-Only Tool Calling):** Reads the user's profile, recent nutrition, recent workouts, and active weekly memory through 4 closure-bound RLS tools (capped at 4 tool rounds) with transparent tool-usage attribution.
+  - **Weekly Markdown Memory Summarizer:** Compresses the past 7 days of training and nutrition data (along with prior memory context) into a concise weekly Markdown summary stored in `athlete_memories` for long-term coaching continuity.
 
 ---
 
@@ -33,7 +33,7 @@
 
 ```mermaid
 flowchart TD
-    UI["React PWA (Dark Mode UI)"] -->|"Bearer JWT"| API["FastAPI Backend (JWT Auth & RLS Client)"]
+    UI["React PWA"] -->|"Bearer JWT"| API["FastAPI Backend (JWT Auth & RLS Client)"]
 
     API -->|"POST /api/ai/chat"| ORCH["Orchestrator Agent (Structured Intent Routing)"]
     API -->|"POST /api/ai/parse-food"| LOGGER["Logger Agent (Structured Output + Human-in-the-Loop)"]
@@ -59,20 +59,20 @@ flowchart TD
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend** | React 19, Vite 8, JavaScript (JSX), Tailwind CSS v4 (`@tailwindcss/vite`), `@supabase/supabase-js`, PWA Manifest |
+| **Frontend** | React 19, Vite 8, Tailwind CSS v4, `@supabase/supabase-js`, PWA Manifest |
 | **Backend** | Python 3.12, FastAPI, Uvicorn, Pydantic v2, `supabase`, `python-dotenv` |
-| **Database & Auth** | Supabase PostgreSQL (10 tables, triggers, least-privilege RLS & table grants), Supabase Auth (JWT) |
-| **AI Layer** | Google Gemini API via official `google-genai` SDK (Structured Outputs & Function/Tool Calling) |
-| **Deployment** | Render (FastAPI backend), Vercel (Vite SPA frontend), Supabase (managed PostgreSQL & Auth) |
+| **Database & Auth** | Supabase PostgreSQL (10 tables, triggers, least-privilege RLS & grants), Supabase Auth (JWT) |
+| **AI Layer** | Google Gemini API via official `google-genai` SDK (Structured Outputs & Tool Calling) |
+| **Deployment** | Render (FastAPI backend), Vercel (Vite SPA frontend), Supabase (PostgreSQL & Auth) |
 
 ---
 
 ## Database & Security Highlights
 
-- **10 Normalized PostgreSQL Tables:** `profiles`, `exercises` (with partial unique index on `lower(name) WHERE user_id IS NULL` for idempotent global seeds), `workout_templates`, `template_exercises`, `workout_sessions`, `workout_sets`, `food_logs`, `favorite_foods`, `athlete_memories`, and `chat_messages`.
-- **Automatic Profile Provisioning:** An `AFTER INSERT` trigger on `auth.users` invokes `public.handle_new_user()` (`SECURITY DEFINER`, `SET search_path = public`) to create the matching `profiles` row automatically on signup.
-- **Least-Privilege RLS & Grants:** Row Level Security is enabled on all 10 tables; table privileges are granted exclusively to `authenticated` (zero table grants to `anon`), and `profiles` allows only `SELECT, UPDATE` on `auth.uid() = id`.
-- **Zero-Trust Backend Access:** FastAPI validates every `Authorization: Bearer <token>` header against Supabase Auth, never trusts client-supplied `user_id` values, and constructs a fresh per-request PostgREST client authorized with the caller's JWT so RLS is enforced end-to-end.
+- **10 Normalized PostgreSQL Tables:** `profiles`, `exercises` (with a partial unique index on `lower(name) WHERE user_id IS NULL` for idempotent global seeding), `workout_templates`, `template_exercises`, `workout_sessions`, `workout_sets`, `food_logs`, `favorite_foods`, `athlete_memories`, and `chat_messages`.
+- **Automatic Profile Provisioning:** An `AFTER INSERT` trigger on `auth.users` executes `public.handle_new_user()` (`SECURITY DEFINER`, `SET search_path = public`) to provision the user's `profiles` row automatically on signup.
+- **Least-Privilege RLS & Grants:** Row Level Security is enabled on all 10 tables; table privileges are granted exclusively to `authenticated` (none to `anon`), and `profiles` restricts users to `SELECT, UPDATE` on `auth.uid() = id`.
+- **Per-Request RLS Enforcement:** FastAPI validates every `Authorization: Bearer <token>` header against Supabase Auth, derives `user_id` strictly from the verified JWT, and instantiates a fresh user-scoped PostgREST client per request.
 
 ---
 
@@ -81,7 +81,6 @@ flowchart TD
 ```text
 agentic-fitness-coach/
 ├── LICENSE
-├── PROJECT_STATE.md
 ├── README.md
 ├── backend/
 │   ├── .env.example
@@ -135,7 +134,7 @@ agentic-fitness-coach/
 ## Local Development Setup
 
 ### 1. Supabase Database Setup
-Create a Supabase project, open the **SQL Editor**, and execute the scripts in order:
+Create a Supabase project, open the **SQL Editor**, and run the SQL files in order:
 1. `backend/supabase/schema.sql` — creates all 10 tables, indexes, triggers, RLS policies, and `authenticated` table grants.
 2. `backend/supabase/seed.sql` — seeds 48 standard global gym exercises (idempotent via `ON CONFLICT DO NOTHING`).
 
@@ -153,7 +152,7 @@ Install dependencies, configure `.env` from `backend/.env.example`, and start th
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
-# Fill in SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY (and optional GEMINI_MODEL)
+# Set SUPABASE_URL, SUPABASE_ANON_KEY, GEMINI_API_KEY (and optional GEMINI_MODEL)
 uvicorn app.main:app --reload
 ```
 The API runs at `http://localhost:8000` (`GET /api/health`).
@@ -163,7 +162,7 @@ The API runs at `http://localhost:8000` (`GET /api/health`).
 cd frontend
 npm install
 cp .env.example .env
-# Fill in VITE_API_URL=http://localhost:8000, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+# Set VITE_API_URL=http://localhost:8000, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 npm run dev
 ```
 The app runs at `http://localhost:5173`.
@@ -184,7 +183,7 @@ The app runs at `http://localhost:5173`.
   - **SPA Routing:** Configured via `frontend/vercel.json` (`/(.*)` → `/index.html`).
   - **Environment Variables:** `VITE_API_URL` (Render service URL), `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 - **Database & Auth (Supabase):**
-  - Add the Vercel production URL to **Authentication → URL Configuration** (Site URL / Redirect URLs) so signup verification and redirects work cleanly in production.
+  - Add the Vercel production URL under **Authentication → URL Configuration** (Site URL / Redirect URLs).
 
 ---
 
