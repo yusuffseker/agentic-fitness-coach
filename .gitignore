@@ -1,14 +1,19 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
 # Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 *$py.class
-.env
 
-# Node
+# Node / Vite
 node_modules/
 dist/
+frontend/dist/
 dist-ssr/
 *.local
 
