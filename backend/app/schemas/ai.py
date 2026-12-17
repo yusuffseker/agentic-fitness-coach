@@ -68,3 +68,17 @@ class ChatSendResponse(BaseModel):
     assistant_message: ChatMessageResponse
     tools_used: list[str] = Field(default_factory=list)
     parsed_food: FoodParseResponse | None = None
+
+
+class AthleteMemoryResponse(BaseModel):
+    id: str
+    summary_markdown: str
+    period_start: str | None = None
+    period_end: str | None = None
+    is_active: bool
+    created_at: str | None = None
+
+
+class MemoryListResponse(BaseModel):
+    items: list[AthleteMemoryResponse] = Field(default_factory=list)
+    active_memory: AthleteMemoryResponse | None = None

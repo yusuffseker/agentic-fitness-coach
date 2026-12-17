@@ -11,11 +11,9 @@
 
 ## Completed
 - **Phase 0:** Monorepo skeleton initialized; FastAPI (`GET /api/health` + CORS) and React Vite verified locally.
-- **Phase 1.1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, table grants, `handle_new_user()` trigger, and idempotent exercise seed (`seed.sql`) created.
-- **Phase 1.2:** Supabase Auth (email/password) in Dark Mode Tailwind UI, `apiFetch` Bearer token helper, and FastAPI JWT verification (`GET /api/me` with per-request RLS client) implemented.
-- **Phase 2:** Core fitness tracking completed — mobile Dark Mode PWA shell, editable profile (`PUT /api/me`), exercises library & workout templates, workout sessions/sets with `localStorage` draft & rollback safety, nutrition daily log & favorite foods quick-logging, and live Summary dashboard.
-- **Phase 3.1:** Gemini API (`google-genai`) infrastructure and natural-language Food Logger Agent (`POST /api/ai/parse-food` structured output + Human-in-the-Loop editable confirmation card and `AI` source badge) implemented.
-- **Phase 3.2:** AI Coach chat tab (5-tab BottomNav), Orchestrator (`log_food` vs `coach`), Coach Agent with 4 read-only per-request RLS tools (max 4 tool rounds), `chat_messages` persistence (`GET/POST/DELETE /api/ai/chat*`), and in-chat food confirmation card implemented.
+- **Phase 1:** Supabase PostgreSQL schema (`schema.sql`), RLS policies, table grants, `handle_new_user()` trigger, exercise seed (`seed.sql`), Dark Mode Supabase Auth UI, and FastAPI JWT verification (`GET /api/me`).
+- **Phase 2:** Core fitness tracking — mobile Dark Mode PWA shell, editable profile (`PUT /api/me`), exercises library & workout templates, workout sessions/sets with `localStorage` draft & rollback safety, nutrition daily log & favorite foods quick-logging, and live Summary dashboard.
+- **Phase 3 (MVP Complete):** Full Agentic AI layer with all 4 agents operational on `google-genai` — Food Logger Agent (`POST /api/ai/parse-food` + Human-in-the-Loop confirmation), Orchestrator (`log_food` vs `coach`), Coach Agent with 4 read-only RLS tools & `chat_messages` persistence, and Weekly Markdown Memory Summarizer (`athlete_memories` + `Koç → Hafıza` UI with safe Markdown rendering).
 
 ## Next Up
-- **Phase 3.3:** Weekly Markdown Memory Summarizer (`athlete_memories`).
+- **Post-MVP:** UI/UX polish, PWA manifest/service worker enhancements, backlog features, and production deployment.
